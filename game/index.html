@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#233c30">
-  <meta name="description" content="Tend six garden beds above the bay and fill three market orders before summer ends.">
+  <meta name="description" content="Tend eight garden beds through four seasons, raise helpful insects, and fill the bay's market ledger.">
   <title>Sunlit Terrace</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./terrace.css">
@@ -12,6 +12,7 @@
   <script defer src="./terrace.js"></script>
   <script defer src="./season.js"></script>
   <script defer src="./gardener.js"></script>
+  <script defer src="./habitat-view.js"></script>
   <script defer src="./garden-view.js"></script>
   <script defer src="./sound.js"></script>
   <script defer src="./play.js"></script>
@@ -29,7 +30,7 @@
       </section>
       <div class="meters">
         <div><span>SCORE</span><strong id="score">0</strong></div>
-        <div><span>ROUND</span><strong id="round">1<small>/ 3</small></strong></div>
+        <div><span>ROUND</span><strong id="round">1<small>/ 4</small></strong></div>
         <div><span>LIVES</span><strong id="lives" class="hearts" aria-label="3 of 3 lives">♥♥♥</strong></div>
       </div>
     </header>
@@ -41,39 +42,48 @@
         <div class="day-flash" id="day-flash" aria-hidden="true"></div>
         <div id="plots" aria-label="Garden plots"></div>
         <div id="notice" class="notice" aria-live="polite"></div>
-        <div id="result" class="result" hidden>
-          <div class="result-card" role="dialog" aria-labelledby="result-title">
-            <p class="eyebrow" id="result-label"></p>
-            <h2 id="result-title"></h2>
-            <p id="result-detail"></p>
-            <div id="result-stats" class="result-stats"></div>
-            <button class="primary" id="restart"><kbd>R</kbd> Grow again</button>
-          </div>
-        </div>
       </section>
 
-      <aside class="fieldbook" aria-label="Garden inventory and orders">
+      <aside class="fieldbook" aria-label="Garden inventory and market ledger">
         <section class="inventory" aria-label="Seed and harvest inventory">
           <div class="field-title"><span class="small-rule"></span><h2>Garden Inventory</h2><span class="small-rule"></span></div>
           <div class="inventory-labels"><span>CROP</span><span>SEEDS</span><span>HARVEST</span></div>
           <div id="crop-list" class="crop-list"></div>
         </section>
-        <section class="order" aria-label="Market order">
-          <div class="order-meta"><b>MARKET ORDER</b><span id="due"></span></div>
-          <h2 id="order-title"></h2>
-          <div id="order-needs"></div>
-          <button id="deliver" class="delivery"></button>
+        <section class="ledger" aria-label="Season market ledger">
+          <div class="ledger-title"><b>MARKET LEDGER</b><div id="order-progress" aria-label="Market results by season"></div></div>
+          <div id="order" class="order">
+            <div class="order-meta"><h2 id="order-title"></h2><span id="due"></span></div>
+            <div id="order-needs"></div>
+            <button id="deliver" class="delivery"></button>
+          </div>
+          <div id="result" class="order result" aria-labelledby="result-title" hidden>
+            <p class="eyebrow" id="result-label"></p>
+            <h2 id="result-title"></h2>
+            <p id="result-detail" class="sr-only"></p>
+            <div id="result-stats" class="result-stats"></div>
+            <button class="delivery" id="restart"><kbd>R</kbd> Grow again</button>
+          </div>
         </section>
       </aside>
     </div>
 
-    <footer class="controls" aria-label="Gardening tools">
+    <footer class="controls" aria-label="Terrace and greenhouse tools">
       <div class="tool-group" id="tool-group">
-        <button class="tool" data-tool="water"><kbd>W</kbd> Water <span id="water-count"></span></button>
-        <button class="tool" data-tool="harvest"><kbd>E</kbd> Harvest</button>
-        <button class="tool" data-tool="compost"><kbd>C</kbd> Compost <span id="compost-count"></span></button>
+        <div class="tool-shelf" aria-label="Terrace tools">
+          <span class="shelf-name">TERRACE</span>
+          <button class="tool" data-tool="water"><kbd>W</kbd> Water <span id="water-count"></span></button>
+          <button class="tool" data-tool="harvest"><kbd>E</kbd> Harvest</button>
+          <button class="tool" data-tool="compost"><kbd>C</kbd> Compost <span id="compost-count"></span></button>
+        </div>
+        <div class="tool-shelf habitat-tools" aria-label="Greenhouse and insect tools">
+          <span class="shelf-name">HABITAT</span>
+          <button class="tool" data-tool="bee"><kbd>B</kbd> Bee <span id="bee-count"></span></button>
+          <button class="tool" data-tool="ladybird"><kbd>P</kbd> Ladybird <span id="ladybird-count"></span></button>
+          <button class="tool" data-tool="glass"><kbd>G</kbd> Glass <span id="glass-count"></span></button>
+        </div>
       </div>
-      <div class="keys"><span><b>Arrows</b> move</span><span><b>1–4</b> seeds</span><span><b>Space</b> use tool</span></div>
+      <div class="keys"><span><b>Arrows</b> move</span><span><b>1–8</b> seeds</span><span><b>Space</b> tend</span></div>
       <div class="day-controls">
         <button id="mute" class="sound" title="Toggle sound (M)" aria-label="Toggle sound"></button>
         <button id="next" class="primary"><kbd>↵</kbd> End day</button>

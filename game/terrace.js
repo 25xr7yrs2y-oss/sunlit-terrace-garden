@@ -6,31 +6,33 @@ const HEIGHT = 350;
 const terracePaintings = new Map();
 
 const COLORWAYS = {
-  sun: {
-    sky: ['#a9bfbc', '#f7d9a9', '#ffdea0'], sun: '#fff0b5', mist: '#fed3a4',
-    sea: ['#81a6a2', '#658e8e'], ridges: ['#8ba1a0', '#758f87', '#526f65'],
-    stone: ['#dba879', '#ad704f', '#e6b88a'], floor: ['#cf9a70', '#bb7e5c', '#895746'],
-    masonry: ['#f4c895', '#b97957', '#8e5545'], leaf: ['#293f31', '#45603a', '#717744', '#a1a15a'], petal: ['#a44760', '#ce6273', '#eb9a91']
+  spring: {
+    sky: ['#7da5ab', '#b0cdc0', '#f5ddb0'], sun: '#fff4b2',
+    sea: ['#80b0a2', '#467f7a'], ridges: ['#9ab5a1', '#6f9b82', '#48725f'],
+    stone: ['#c7b48c', '#8d775f', '#e4c49c'], floor: ['#bfab8f', '#8e8e75', '#5e7263'],
+    masonry: ['#e2bd91', '#a37b5e', '#776151'], leaf: ['#264b36', '#42754c', '#75995c', '#b0b875'], petal: ['#b17082', '#e0a2a6', '#f3d0b8']
   },
-  rain: {
-    sky: ['#738c91', '#a6b5af', '#ded4b0'], sun: '#f3d49e', mist: '#bfc6aa',
-    sea: ['#709b95', '#456f77'], ridges: ['#8a9d98', '#718a85', '#43675f'],
-    stone: ['#c1a78b', '#846b5e', '#d0b497'], floor: ['#a98e76', '#8c7568', '#695859'],
-    masonry: ['#cdaf8c', '#9e7868', '#70554f'], leaf: ['#223b35', '#396052', '#5d7860', '#819772'], petal: ['#7a4660', '#b76179', '#d48d9b']
+  summer: {
+    sky: ['#69a5b9', '#a8ccbc', '#ffda99'], sun: '#fff1a3',
+    sea: ['#7cbbaf', '#368582'], ridges: ['#8baaa0', '#6e9180', '#496c57'],
+    stone: ['#e1ad73', '#ab6c48', '#ffd09a'], floor: ['#d79c6b', '#bd7756', '#8d5946'],
+    masonry: ['#ffcd8c', '#bf7650', '#8c5045'], leaf: ['#28482e', '#4f6d38', '#84894a', '#a9a753'], petal: ['#933952', '#c54568', '#fa8d96']
   },
-  heat: {
-    sky: ['#c9b495', '#f7c68c', '#f6dc9f'], sun: '#fff4b0', mist: '#ffd695',
-    sea: ['#90a298', '#7d9692'], ridges: ['#a7a08b', '#918e73', '#6d785c'],
-    stone: ['#e9b47c', '#b77649', '#f5c690'], floor: ['#e0a776', '#c18352', '#975b42'],
-    masonry: ['#f7cb8e', '#c4814c', '#a95d43'], leaf: ['#3b4c2d', '#616a37', '#8b8542', '#b6a455'], petal: ['#ac4d53', '#d46964', '#f39b83']
+  autumn: {
+    sky: ['#8d7790', '#e69785', '#ffc47d'], sun: '#ffe1a2',
+    sea: ['#b39387', '#777e8c'], ridges: ['#b39192', '#917e86', '#6b6c66'],
+    stone: ['#cd8965', '#95554c', '#efad78'], floor: ['#cb8f62', '#a36b57', '#744d51'],
+    masonry: ['#e5a977', '#b07356', '#7d504b'], leaf: ['#5d4832', '#966037', '#bf793a', '#dda350'], petal: ['#8b443b', '#b95a36', '#e9a34f']
   },
-  dusk: {
-    sky: ['#857e92', '#d5928a', '#fac69b'], sun: '#ffdc98', mist: '#e9ae99',
-    sea: ['#8b8e94', '#626f87'], ridges: ['#9a8e97', '#837986', '#596c69'],
-    stone: ['#c59880', '#955f59', '#dfa98c'], floor: ['#ad7968', '#93645f', '#674951'],
-    masonry: ['#dbad8d', '#a76962', '#794e58'], leaf: ['#293b35', '#425947', '#6c7550', '#959158'], petal: ['#994c62', '#c57183', '#eb9d99']
+  winter: {
+    sky: ['#171e39', '#283959', '#536986'], sun: '#edf3de',
+    sea: ['#435d78', '#293f62'], ridges: ['#4b5d79', '#394d67', '#304b58'],
+    stone: ['#67758a', '#424961', '#a1a8ab'], floor: ['#637189', '#49596f', '#293952'],
+    masonry: ['#b6aeb0', '#6f6f83', '#454862'], leaf: ['#263e43', '#415d5f', '#658083', '#a2b6b2'], petal: ['#8198ac', '#a6b6be', '#cdd4d4']
   }
 };
+
+const CELESTIAL = { spring: [673, 39, 14], summer: [705, 23, 16], autumn: [624, 65, 22], winter: [492, 38, 13] };
 
 function seeded(seed) {
   return () => {
@@ -90,24 +92,40 @@ function paintSky(ctx, palette, phase) {
   const random = seeded(38414);
   ctx.fillStyle = gradient(ctx, 0, 0, 0, 86, palette.sky);
   ctx.fillRect(0, 0, WIDTH, 100);
-  const centerX = phase === 'dusk' ? 654 : 673;
-  const centerY = phase === 'dusk' ? 61 : phase === 'heat' ? 30 : 35;
+  const [centerX, centerY, radius] = CELESTIAL[phase];
+  if (phase === 'winter') {
+    for (let star = 0; star < 102; star++) {
+      const x = random() * WIDTH;
+      const y = 3 + random() * 63;
+      const size = random() * 0.85 + 0.25;
+      oval(ctx, x, y, size, size, star % 4 ? '#eaf1e3a0' : '#aac4d28f');
+      if (star % 18 === 0) {
+        line(ctx, [[x - 2, y], [x + 2, y]], '#e0eef098', 0.45);
+        line(ctx, [[x, y - 2.5], [x, y + 2.5]], '#e0eef098', 0.45);
+      }
+    }
+  }
   const glow = ctx.createRadialGradient(centerX, centerY, 4, centerX, centerY, 71);
-  glow.addColorStop(0, `${palette.sun}dd`);
-  glow.addColorStop(0.35, `${palette.sun}71`);
+  glow.addColorStop(0, `${palette.sun}${phase === 'winter' ? '82' : 'dd'}`);
+  glow.addColorStop(0.35, `${palette.sun}${phase === 'winter' ? '31' : '71'}`);
   glow.addColorStop(1, `${palette.sun}00`);
   oval(ctx, centerX, centerY, 71, 71, glow);
-  oval(ctx, centerX, centerY, 14, 14, `${palette.sun}${phase === 'rain' ? '3f' : 'f2'}`);
+  oval(ctx, centerX, centerY, radius, radius, `${palette.sun}${phase === 'spring' ? '93' : 'f2'}`);
+  if (phase === 'winter') {
+    oval(ctx, centerX - 5, centerY + 0.5, 4.6, 3.8, '#9eb3ab37', -0.5);
+    oval(ctx, centerX + 3, centerY - 5, 2.9, 2.3, '#adbbb161', 0.7);
+    oval(ctx, centerX + 3.4, centerY + 5, 2.3, 1.75, '#b4beb249', -0.9);
+  }
 
   for (const [x, y, length, depth] of [[92, 27, 107, 8], [292, 24, 95, 6], [431, 47, 72, 5], [588, 12, 52, 5], [750, 48, 113, 7]]) {
-    const tones = ['#fff2c327', '#fff2ce35', '#fff8d641'];
+    const tones = phase === 'winter' ? ['#888ca815', '#a7b8cb15', '#b1bdd026'] : ['#fff2c327', '#fff2ce35', '#fff8d641'];
     for (let index = 0; index < 16; index++) {
       const shift = random() - 0.5;
       oval(ctx, x + shift * length, y + random() * depth, (1 - Math.abs(shift)) * length * (0.45 + random() * 0.4), 0.4 + random() * 1.9, tones[Math.floor(random() * tones.length)]);
     }
   }
 
-  if (phase !== 'rain') {
+  if (phase === 'summer' || phase === 'autumn') {
     for (const [x, y, size] of [[458, 35, 4.8], [470, 30, 3.5], [480, 33, 4.2], [492, 29, 2.9]]) {
       ctx.beginPath();
       ctx.moveTo(x - size, y - 0.8);
@@ -131,9 +149,9 @@ function paintBay(ctx, palette, phase) {
     const y = 81 + random() * 67;
     const x = random() * WIDTH;
     const size = 0.65 + random() * (y - 56) * 0.23;
-    const litCenter = phase === 'dusk' ? 650 : 672;
+    const [litCenter] = CELESTIAL[phase];
     const reflected = Math.abs(x - litCenter) < 11 + (y - 78) * 1.25;
-    ctx.fillStyle = reflected ? '#ffeabd77' : index % 3 === 0 ? '#e4d4b341' : '#d4d8bb29';
+    ctx.fillStyle = reflected ? `${palette.sun}88` : index % 3 === 0 ? '#e4d4b341' : '#d4d8bb29';
     ctx.fillRect(x, y, size, index % 7 ? 0.6 : 1.2);
   }
   for (const [x, y, scale] of [[517, 101, 0.65], [609, 111, 0.83], [756, 97, 0.5]]) {
@@ -141,9 +159,9 @@ function paintBay(ctx, palette, phase) {
     ctx.translate(x, y);
     ctx.scale(scale, scale);
     polygon(ctx, [[-8, 0], [10, 0], [6, 2.6], [-5, 2.6]], '#67584c');
-    polygon(ctx, [[0, -15], [-1.4, -2], [-8, -2]], '#fbddb1');
-    polygon(ctx, [[1.1, -12], [1.7, -2], [7, -2]], '#f1c291');
-    line(ctx, [[-14, 4], [11, 4]], '#ffe1b797', 0.8);
+    polygon(ctx, [[0, -15], [-1.4, -2], [-8, -2]], phase === 'winter' ? '#9bafbd' : '#fbddb1');
+    polygon(ctx, [[1.1, -12], [1.7, -2], [7, -2]], phase === 'winter' ? '#7c97ae' : '#f1c291');
+    line(ctx, [[-14, 4], [11, 4]], `${palette.sun}97`, 0.8);
     ctx.restore();
   }
 }
@@ -159,7 +177,7 @@ function cypress(ctx, x, y, height, color) {
   ctx.fill();
 }
 
-function villa(ctx, x, y, width, height, wall, roof) {
+function villa(ctx, x, y, width, height, wall, roof, lit) {
   ctx.fillStyle = '#4b60587a';
   ctx.fillRect(x + 0.9, y + 1.1, width, height);
   ctx.fillStyle = wall;
@@ -169,13 +187,13 @@ function villa(ctx, x, y, width, height, wall, roof) {
   polygon(ctx, [[x - 1.4, y + 0.5], [x + width * 0.38, y - width * 0.34], [x + width + 1.2, y + 0.5]], roof);
   for (let row = 0; row < 2; row++) {
     for (let column = 0; column < 2; column++) {
-      ctx.fillStyle = '#685d51c7';
+      ctx.fillStyle = lit && (row + column) % 3 !== 0 ? '#ffd494' : '#514951c7';
       ctx.fillRect(x + width * (0.24 + column * 0.36), y + height * (0.21 + row * 0.33), Math.max(0.7, width * 0.11), Math.max(0.9, height * 0.13));
     }
   }
 }
 
-function paintCoastalVillage(ctx, palette) {
+function paintCoastalVillage(ctx, palette, phase) {
   const random = seeded(55584);
   ridge(ctx, [[0, 60], [38, 40], [69, 42], [106, 33], [145, 50], [175, 52], [215, 64], [239, 68], [268, 79], [310, 88], [355, 94], [390, 96], [414, 96], [436, 101], [455, 101]], 111, palette.ridges[0]);
   ridge(ctx, [[0, 69], [39, 63], [68, 52], [99, 57], [130, 59], [157, 65], [205, 74], [226, 82], [252, 83], [285, 91], [314, 92], [343, 98], [373, 102], [399, 106], [438, 106]], 111, palette.ridges[1]);
@@ -200,10 +218,11 @@ function paintCoastalVillage(ctx, palette) {
     [110, 89, 13, 12], [126, 91, 10, 11], [143, 90, 13, 13], [162, 98, 9, 11], [181, 96, 12, 11], [197, 101, 11, 9],
     [215, 104, 7, 9], [228, 108, 12, 6], [254, 108, 10, 7], [287, 106, 10, 9], [300, 111, 15, 6], [321, 112, 9, 5]
   ];
-  const plaster = ['#e0ad7b', '#f7d19c', '#d58f6d', '#efd0aa', '#c89178', '#f5ba8a'];
-  const roof = ['#a76d57', '#8a574d', '#bd7959'];
-  for (const [index, building] of buildings.entries()) villa(ctx, ...building, plaster[index % plaster.length], roof[index % roof.length]);
-  ctx.fillStyle = '#e6b888';
+  const winter = phase === 'winter';
+  const plaster = winter ? ['#8b8893', '#a19793', '#8b7e8c', '#aaa19f', '#757c8e'] : ['#e0ad7b', '#f7d19c', '#d58f6d', '#efd0aa', '#c89178', '#f5ba8a'];
+  const roof = winter ? ['#514c62', '#565c72', '#665765'] : ['#a76d57', '#8a574d', '#bd7959'];
+  for (const [index, building] of buildings.entries()) villa(ctx, ...building, plaster[index % plaster.length], roof[index % roof.length], phase === 'autumn' || winter);
+  ctx.fillStyle = winter ? '#9f9292' : '#e6b888';
   ctx.fillRect(199, 75, 5.6, 15);
   polygon(ctx, [[198, 75.5], [201.8, 70.5], [205.6, 75.5]], '#9e6550');
   ctx.fillStyle = '#6c6254';
@@ -241,11 +260,16 @@ function paintFlagstones(ctx, palette, phase) {
       }
     }
   }
-  if (phase === 'rain') {
+  if (phase === 'spring') {
     for (const [x, y, radius] of [[149, 263, 39], [367, 199, 33], [470, 330, 74], [686, 225, 50], [800, 289, 61]]) {
       oval(ctx, x, y, radius, radius * 0.133, '#58697051');
       oval(ctx, x + 5, y + 1.5, radius * 0.75, radius * 0.07, '#c1d3bf30');
       line(ctx, [[x - radius * 0.64, y - 1], [x + radius * 0.39, y - 1]], '#e0d3ac43', 0.85);
+    }
+  } else if (phase === 'winter') {
+    for (const [x, y, radius] of [[17, 150, 67], [111, 153, 69], [366, 154, 104], [576, 153, 88], [850, 284, 51], [17, 345, 59]]) {
+      oval(ctx, x, y, radius, radius * 0.079, '#a6bdcf52');
+      oval(ctx, x - 1.5, y - 1.2, radius * 0.92, radius * 0.037, '#c5d1d750');
     }
   } else {
     polygon(ctx, [[0, 146], [102, 148], [260, 321], [162, 350], [0, 350]], '#44363216');
@@ -339,12 +363,13 @@ function drawBranch(ctx, coordinates, shadow, highlight, strength) {
   ctx.restore();
 }
 
-function paintOrangeTree(ctx, palette) {
+function paintOrangeTree(ctx, palette, phase) {
   const random = seeded(25365);
   const root = [45, 260];
   paintPot(ctx, root[0], root[1], 66, 43, palette);
-  const shadow = '#534533';
-  const highlight = '#c19667';
+  const winter = phase === 'winter';
+  const shadow = winter ? '#353c4c' : '#534533';
+  const highlight = winter ? '#aeb2ad' : '#c19667';
   drawBranch(ctx, [root, [56, 231], [42, 212], [50, 155]], shadow, highlight, 6.5);
   drawBranch(ctx, [[47, 219], [28, 203], [29, 177], [8, 160]], shadow, highlight, 3.9);
   drawBranch(ctx, [[47, 204], [67, 196], [70, 179], [93, 159]], shadow, highlight, 3.6);
@@ -352,18 +377,24 @@ function paintOrangeTree(ctx, palette) {
   drawBranch(ctx, [[57, 191], [78, 183], [86, 185], [97, 176]], shadow, highlight, 2.3);
   const boughs = [[10, 161, 22, 23], [26, 146, 30, 23], [45, 130, 35, 28], [66, 145, 30, 26], [88, 159, 24, 23], [65, 172, 31, 29], [38, 180, 29, 24], [13, 182, 22, 15]];
   for (const [index, [centerX, centerY, width, height]] of boughs.entries()) {
-    for (let leaf = 0; leaf < 90; leaf++) {
+    for (let leaf = 0; leaf < (winter ? 34 : 90); leaf++) {
       const angle = random() * Math.PI * 2;
       const distance = Math.sqrt(random());
       const x = centerX + Math.cos(angle) * width * distance;
       const y = centerY + Math.sin(angle) * height * distance;
       const color = palette.leaf[(Math.floor(random() * 3.2) + (leaf > 69 ? 1 : 0)) % 4];
       leafBlade(ctx, x, y, 2.5 + random() * 6, angle + 0.2, color, leaf > 72);
-      if (leaf % 21 === 0 && index % 3 !== 0) {
+      if (phase === 'spring' && leaf % 11 === 0) {
+        oval(ctx, x - 0.9, y, 2.0, 1.2, '#fff0ce', -0.5);
+        oval(ctx, x + 0.6, y - 0.5, 1.42, 1.78, '#f5e1bf', 0.8);
+        oval(ctx, x, y, 0.73, 0.63, '#e8b666');
+      } else if (!winter && leaf % (phase === 'autumn' ? 11 : 24) === 0 && index % 3 !== 0) {
         const size = 2.4 + random() * 2.8;
         oval(ctx, x, y + 1, size, size * 0.94, '#a75338');
         oval(ctx, x - 0.55, y - 0.12, size * 0.89, size * 0.87, '#e48a47');
         oval(ctx, x - 1.4, y - 1.7, size * 0.38, size * 0.26, '#ffd591');
+      } else if (winter && leaf % 4 === 0) {
+        oval(ctx, x - 1, y - 0.78, 2.1, 0.76, '#dce8dc8c', angle * 0.2);
       }
     }
   }
@@ -427,11 +458,95 @@ function paintDoorway(ctx, palette) {
   polygon(ctx, [[820, 258], [880, 258], [880, 267], [819, 267]], palette.masonry[1]);
 }
 
+function paintWinterGlasshouse(ctx) {
+  const front = [[657, 82], [725, 26], [795, 82], [795, 144], [657, 144]];
+  const side = [[795, 82], [877, 69], [877, 133], [795, 144]];
+  const roof = [[725, 26], [812, 22], [877, 69], [795, 82]];
+  const frame = '#333a43';
+  const trim = '#b38760';
+  const frost = '#ced8dc';
+
+  const warmth = ctx.createRadialGradient(756, 108, 24, 756, 116, 173);
+  warmth.addColorStop(0, '#ffc77b82');
+  warmth.addColorStop(0.55, '#efad653a');
+  warmth.addColorStop(1, '#f6ac6400');
+  oval(ctx, 756, 116, 173, 120, warmth);
+  const spill = gradient(ctx, 757, 141, 747, 237, ['#ffe29c84', '#efaa5038', '#e99a5100']);
+  polygon(ctx, [[677, 142], [823, 142], [880, 201], [723, 225], [618, 185]], spill);
+  polygon(ctx, [[647, 145], [795, 145], [880, 132], [880, 141], [800, 153], [648, 153]], '#343f54');
+  polygon(ctx, side, gradient(ctx, 867, 75, 807, 143, ['#b88469', '#e0a46b', '#f0ba76']), frame, 3);
+  polygon(ctx, roof, gradient(ctx, 754, 23, 810, 89, ['#77909b', '#b7a390', '#c99771']), frame, 3);
+  polygon(ctx, front, gradient(ctx, 718, 35, 761, 146, ['#edba7e', '#ffd38f', '#ebaf72', '#a48065']), frame, 3);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(...front[0]);
+  for (const point of front.slice(1)) ctx.lineTo(...point);
+  ctx.closePath();
+  ctx.clip();
+  for (const [x, y, radius] of [[702, 82, 26], [740, 92, 32], [784, 96, 26]]) {
+    const lamp = ctx.createRadialGradient(x, y, 1, x, y, radius);
+    lamp.addColorStop(0, '#fff9c6e8');
+    lamp.addColorStop(0.35, '#fff6bd84');
+    lamp.addColorStop(1, '#fff2ac00');
+    oval(ctx, x, y, radius, radius, lamp);
+  }
+  for (const [x, y, height] of [[666, 123, 14], [679, 123, 24], [689, 114, 15], [703, 131, 20], [743, 127, 25], [755, 114, 14], [771, 124, 31], [780, 129, 17]]) {
+    polygon(ctx, [[x - 4, y], [x + 4.9, y], [x + 3, y + 6], [x - 2.8, y + 6]], '#7c6355');
+    line(ctx, [[x, y], [x + 1.6, y - height]], '#676858', 0.82);
+    for (let stem = 1; stem <= 5; stem++) {
+      const side = stem % 2 ? 1 : -1;
+      const leafX = x + side * (1.5 + stem * 0.4);
+      const leafY = y - height * (0.25 + stem * 0.113);
+      leafBlade(ctx, leafX, leafY, 4.5 + stem * 0.6, side < 0 ? -2.57 : -0.64, '#697560');
+    }
+    line(ctx, [[x - 7, y + 6.6], [x + 8.2, y + 6.6]], '#957055', 1.15);
+  }
+  for (const [x, y] of [[702, 74], [740, 82], [783, 88]]) {
+    line(ctx, [[x, y - 10], [x, y + 1]], '#876951', 0.74);
+    polygon(ctx, [[x - 4, y + 4], [x, y + 1], [x + 4, y + 4]], '#99765a');
+    oval(ctx, x, y + 4.6, 2.45, 0.9, '#fff7ba');
+  }
+  ctx.restore();
+
+  for (const x of [677, 698, 725, 751, 774]) {
+    const top = 26 + Math.abs(x - 725) * 0.81;
+    line(ctx, [[x, top], [x, 144]], frame, 2.2);
+    line(ctx, [[x + 1.4, top + 2], [x + 1.4, 144]], '#e2ae7682', 0.65);
+    line(ctx, [[x + 2, 109], [x + 11, 90]], '#fff0ab3d', 1.06);
+  }
+  for (const x of [800, 821, 843, 864]) {
+    const ratio = (x - 795) / 82;
+    const top = 82 - ratio * 13;
+    line(ctx, [[725 + ratio * 87, 26 - ratio * 4], [x, top], [x, 144 - ratio * 11]], frame, 2.1);
+    line(ctx, [[x + 3, top + 5], [x + 3, top + 31]], '#ffe2a24b', 1);
+  }
+  line(ctx, [[657, 82], [795, 82], [877, 69]], frame, 2.8);
+  line(ctx, [[657, 111], [795, 111], [877, 99]], frame, 1.9);
+  line(ctx, [[657, 137], [795, 137], [877, 126]], trim, 1.55);
+  ctx.beginPath();
+  ctx.moveTo(711, 143);
+  ctx.lineTo(711, 103);
+  ctx.quadraticCurveTo(725, 84, 739, 103);
+  ctx.lineTo(739, 143);
+  ctx.strokeStyle = frame;
+  ctx.lineWidth = 2.35;
+  ctx.stroke();
+  oval(ctx, 732, 121, 1.8, 1.8, '#fce0a4');
+  line(ctx, [[648, 87], [725, 25], [809, 23], [879, 68]], '#596370', 3.5);
+  line(ctx, [[650, 83], [725, 22], [810, 20], [878, 65]], frost, 1.8);
+  line(ctx, [[726, 23], [796, 80], [878, 67]], '#a9bdc4', 1.55);
+  line(ctx, [[725, 22], [725, 12], [729, 10]], '#afb9c0', 1.2);
+  oval(ctx, 724.8, 14, 1.4, 1.35, '#dbe0dd');
+  line(ctx, [[647, 146], [674, 146], [693, 145.3], [709, 146]], '#cbd8e095', 1.2);
+  line(ctx, [[754, 145], [796, 146], [835, 140], [878, 134]], '#f1dbb083', 1.3);
+}
+
 function paintLantern(ctx, palette, phase) {
   const x = 817;
   const y = 161;
   const color = '#4f4539';
-  if (phase === 'dusk' || phase === 'rain') {
+  if (phase === 'autumn' || phase === 'winter') {
     const glow = ctx.createRadialGradient(x, y + 7, 2, x, y + 7, 36);
     glow.addColorStop(0, '#ffbf6272');
     glow.addColorStop(1, '#ffbf6200');
@@ -440,13 +555,13 @@ function paintLantern(ctx, palette, phase) {
   line(ctx, [[821, 142], [813, 142], [809, 146], [811, 150], [817, 150], [817, y - 7]], color, 1.8);
   line(ctx, [[821, 143], [814, 144], [811, 146]], `${palette.masonry[0]}96`, 0.7);
   polygon(ctx, [[x - 6, y], [x, y - 8], [x + 7, y], [x + 4.2, y + 12], [x - 4.2, y + 12]], '#665545', color, 1.2);
-  polygon(ctx, [[x - 4, y + 1], [x + 5, y + 1], [x + 2.5, y + 10], [x - 2.5, y + 10]], phase === 'dusk' || phase === 'rain' ? '#ffd889' : '#e0ad73');
+  polygon(ctx, [[x - 4, y + 1], [x + 5, y + 1], [x + 2.5, y + 10], [x - 2.5, y + 10]], phase === 'autumn' || phase === 'winter' ? '#ffd889' : '#e0ad73');
   line(ctx, [[x, y + 1], [x + 0.5, y + 10]], color, 0.8);
   line(ctx, [[x - 4.2, y + 12], [x + 5.2, y + 12]], '#2d3328', 1.2);
   oval(ctx, x + 0.6, y + 14, 1.1, 1.8, color);
 }
 
-function paintBougainvillea(ctx, palette) {
+function paintBougainvillea(ctx, palette, phase) {
   const random = seeded(93374);
   const shadow = '#4b4439';
   const highlight = '#a57c65';
@@ -464,7 +579,8 @@ function paintBougainvillea(ctx, palette) {
       const x = centerX + Math.cos(angle) * width * radius;
       const y = centerY + Math.sin(angle) * height * radius;
       leafBlade(ctx, x, y, 2.7 + random() * 6.1, angle, palette.leaf[Math.floor(random() * 4)], leaf % 4 === 0);
-      if (leaf % (index < 8 ? 2 : 5) === 0) {
+      const petalInterval = phase === 'summer' ? (index < 8 ? 2 : 5) : phase === 'spring' ? 4 : 13;
+      if (leaf % petalInterval === 0) {
         const size = 1.2 + random() * 2.65;
         for (let petal = 0; petal < 3; petal++) {
           const lobe = petal * Math.PI * 2 / 3 + angle;
@@ -495,6 +611,32 @@ function paintBreezyHerbs(ctx, palette) {
       }
     }
   }
+}
+
+function paintAutumnBasket(ctx) {
+  const x = 820;
+  const y = 314;
+  oval(ctx, x + 2.7, y + 14.1, 23, 5.5, '#5232456e');
+  oval(ctx, x, y, 20.5, 5.9, '#794a45');
+  ctx.beginPath();
+  ctx.moveTo(x - 15.7, y + 1.3);
+  ctx.bezierCurveTo(x - 14.4, y - 29, x + 15.4, y - 29, x + 15.7, y + 1.3);
+  ctx.strokeStyle = '#a87551';
+  ctx.lineWidth = 2.8;
+  ctx.stroke();
+  for (const [dx, dy, size, shade] of [[-13, -1, 4, '#cb753e'], [-5, -4, 6, '#e3a052'], [7, -6, 6, '#d9893e'], [13, -1, 5, '#bb6541'], [0, -1, 5, '#f2ad63']]) {
+    oval(ctx, x + dx, y + dy, size, size * 0.88, shade);
+    oval(ctx, x + dx - 1.1, y + dy - 1.65, size * 0.46, size * 0.32, '#ffd18480', -0.35);
+    leafBlade(ctx, x + dx + 1.3, y + dy - size * 0.8, 3.2, -0.38, '#747552');
+  }
+  polygon(ctx, [[x - 21, y], [x - 12, y + 4], [x + 12, y + 4], [x + 21, y], [x + 16, y + 12], [x + 8, y + 15], [x - 9, y + 15], [x - 17, y + 11]], '#b27a56', '#744e4b', 1.2);
+  for (let row = 0; row < 4; row++) {
+    line(ctx, [[x - 18.5 + row, y + 4.5 + 2.2 * row], [x, y + 8 + 2.1 * row], [x + 18.5 - row, y + 4.5 + 2.2 * row]], '#f3bb778f', 0.8);
+  }
+  for (let column = -12; column <= 12; column += 4) {
+    line(ctx, [[x + column + 1, y + 4.3], [x + column, y + 13.7]], '#7454488a', 0.73);
+  }
+  line(ctx, [[x - 21, y], [x - 12, y + 4], [x + 12, y + 4], [x + 21, y]], '#e5ad72', 1.85);
 }
 
 function paintFallenPetals(ctx, palette) {
@@ -537,32 +679,50 @@ function composeTerrace(phase) {
   const palette = COLORWAYS[phase];
   paintSky(ctx, palette, phase);
   paintBay(ctx, palette, phase);
-  paintCoastalVillage(ctx, palette);
+  paintCoastalVillage(ctx, palette, phase);
   paintFlagstones(ctx, palette, phase);
   paintBalustrade(ctx, palette);
-  paintDoorway(ctx, palette);
-  paintLantern(ctx, palette, phase);
-  paintFallenPetals(ctx, palette);
-  paintOrangeTree(ctx, palette);
-  paintBougainvillea(ctx, palette);
+  if (phase === 'winter') {
+    paintWinterGlasshouse(ctx);
+  } else {
+    paintDoorway(ctx, palette);
+    paintLantern(ctx, palette, phase);
+    paintFallenPetals(ctx, palette);
+    paintBougainvillea(ctx, palette, phase);
+  }
+  paintOrangeTree(ctx, palette, phase);
   paintBreezyHerbs(ctx, palette);
+  if (phase === 'autumn') paintAutumnBasket(ctx);
   addPaperGrain(ctx);
   return canvas;
 }
 
-function drawTerrace(ctx, phase = 'sun', time = 0) {
-  if (!Object.hasOwn(COLORWAYS, phase)) phase = 'sun';
+function paintSeasonWeather(ctx, phase, climate, time) {
+  const palette = COLORWAYS[phase];
+  ctx.save();
+  for (let index = 1; index <= 41; index++) {
+    const slow = climate !== 'rain';
+    const speed = slow ? 17 + index % 8 : 83 + index % 7;
+    const x = (index * 173 - time * (slow ? 13 + index % 5 : 20) % WIDTH + WIDTH) % WIDTH;
+    const y = (index * 67 + time * speed % HEIGHT) % HEIGHT;
+    if (climate === 'rain') {
+      line(ctx, [[x, y], [x - 2.5, y + 4 + index % 7]], index % 4 ? '#e5e9db6b' : '#fff0cdab', 0.66);
+    } else if (climate === 'snow' && index % 2) {
+      const size = index % 5 === 0 ? 1.1 : 0.62;
+      oval(ctx, x + 6 * Math.sin(time + index), y, size, size, index % 3 ? '#ecf2e588' : '#dbede8ae');
+    } else if (phase === 'autumn' && index % 5 === 0) {
+      leafBlade(ctx, x, y, 3.1 + index % 4, time * 2 + index, `${palette.petal[index % 3]}c0`);
+    }
+  }
+  ctx.restore();
+}
+
+function drawTerrace(ctx, phase = 'spring', time = 0, climate) {
+  if (!Object.hasOwn(COLORWAYS, phase)) phase = 'spring';
   if (!terracePaintings.has(phase)) terracePaintings.set(phase, composeTerrace(phase));
   ctx.drawImage(terracePaintings.get(phase), 0, 0, WIDTH, HEIGHT);
-  if (phase === 'rain') {
-    ctx.save();
-    for (let index = 1; index <= 41; index++) {
-      const x = (index * 173 - time * (19 + index % 3) % WIDTH + WIDTH) % WIDTH;
-      const y = (index * 67 + time * (83 + index % 7) % HEIGHT) % HEIGHT;
-      const length = 3 + index % 6;
-      line(ctx, [[x, y], [x - 1.7, y + length]], index % 4 ? '#dcddd053' : '#f7e2c482', 0.57);
-    }
-    ctx.restore();
+  if (climate === 'rain' || climate === 'snow' || phase === 'autumn') {
+    paintSeasonWeather(ctx, phase, climate, time);
   }
 }
 
