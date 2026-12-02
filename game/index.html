@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#233c30">
+  <meta name="description" content="Tend six garden beds above the bay and fill three market orders before summer ends.">
+  <title>Sunlit Terrace</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./terrace.css">
+  <script defer src="./crops.js"></script>
+  <script defer src="./terrace.js"></script>
+  <script defer src="./season.js"></script>
+  <script defer src="./gardener.js"></script>
+  <script defer src="./garden-view.js"></script>
+  <script defer src="./sound.js"></script>
+  <script defer src="./play.js"></script>
+</head>
+<body>
+  <main id="game" aria-label="Sunlit Terrace">
+    <header class="masthead">
+      <div class="identity">
+        <span class="crest" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><h1>Sunlit Terrace</h1><p>A KITCHEN GARDEN ABOVE THE BAY</p></div>
+      </div>
+      <section class="season" aria-label="Season calendar">
+        <div class="calendar-caption"><b>SEASON CALENDAR</b><span id="current-season">Spring</span></div>
+        <div id="calendar" class="calendar"></div>
+      </section>
+      <div class="meters">
+        <div><span>SCORE</span><strong id="score">0</strong></div>
+        <div><span>ROUND</span><strong id="round">1<small>/ 3</small></strong></div>
+        <div><span>LIVES</span><strong id="lives" class="hearts" aria-label="3 of 3 lives">♥♥♥</strong></div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section id="garden" aria-label="Terrace and garden beds">
+        <canvas id="scene" width="880" height="350" aria-hidden="true"></canvas>
+        <div class="weather" id="weather"></div>
+        <div class="day-flash" id="day-flash" aria-hidden="true"></div>
+        <div id="plots" aria-label="Garden plots"></div>
+        <div id="notice" class="notice" aria-live="polite"></div>
+        <div id="result" class="result" hidden>
+          <div class="result-card" role="dialog" aria-labelledby="result-title">
+            <p class="eyebrow" id="result-label"></p>
+            <h2 id="result-title"></h2>
+            <p id="result-detail"></p>
+            <div id="result-stats" class="result-stats"></div>
+            <button class="primary" id="restart"><kbd>R</kbd> Grow again</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="fieldbook" aria-label="Garden inventory and orders">
+        <section class="inventory" aria-label="Seed and harvest inventory">
+          <div class="field-title"><span class="small-rule"></span><h2>Garden Inventory</h2><span class="small-rule"></span></div>
+          <div class="inventory-labels"><span>CROP</span><span>SEEDS</span><span>HARVEST</span></div>
+          <div id="crop-list" class="crop-list"></div>
+        </section>
+        <section class="order" aria-label="Market order">
+          <div class="order-meta"><b>MARKET ORDER</b><span id="due"></span></div>
+          <h2 id="order-title"></h2>
+          <div id="order-needs"></div>
+          <button id="deliver" class="delivery"></button>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="controls" aria-label="Gardening tools">
+      <div class="tool-group" id="tool-group">
+        <button class="tool" data-tool="water"><kbd>W</kbd> Water <span id="water-count"></span></button>
+        <button class="tool" data-tool="harvest"><kbd>E</kbd> Harvest</button>
+        <button class="tool" data-tool="compost"><kbd>C</kbd> Compost <span id="compost-count"></span></button>
+      </div>
+      <div class="keys"><span><b>Arrows</b> move</span><span><b>1–4</b> seeds</span><span><b>Space</b> use tool</span></div>
+      <div class="day-controls">
+        <button id="mute" class="sound" title="Toggle sound (M)" aria-label="Toggle sound"></button>
+        <button id="next" class="primary"><kbd>↵</kbd> End day</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
